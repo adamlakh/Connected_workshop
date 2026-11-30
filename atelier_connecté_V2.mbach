@@ -1,6 +1,12 @@
 eset States = {on, off}.
      Bolts = {bolt1,bolt2,bolt3}.
      Tools = {tool1, tool2, tool3}.
+     Workers = {worker1, worker2}.
+
+eqn x_home(worker1) = 200.   y_home(worker1) = 300.
+    x_home(worker2) = 380.   y_home(worker2) = 300.
+    wdg(worker1) = worker1_wdg.
+    wdg(worker2) = worker2_wdg.
 
 scene workshopScene = {
 
@@ -40,7 +46,12 @@ scene workshopScene = {
       init = {wdL = top.}
    }
 
-   widget worker_wdg = {
+   widget worker1_wdg = {
+      display = {worker_img}
+      init = {wdL = top.}
+   }
+
+   widget worker2_wdg = {
       display = {worker_img}
       init = {wdL = top.}
    }
@@ -141,9 +152,13 @@ proc Init = draw_scene(workshopScene);
                 place_at(tool3_wdg,workshopScene,84,210);
                 show(tool3_wdg,workshopScene).
    
-    Init_worker = tell(worker);
-                  place_at(worker_wdg,workshopScene,200,300);
-                  show(worker_wdg,workshopScene).
+    Init_worker = tell(worker1);
+                  place_at(worker1_wdg,workshopScene,x_home(worker1),y_home(worker1));
+                  show(worker1_wdg,workshopScene);
+                  tell(worker2);
+                  place_at(worker2_wdg,workshopScene,x_home(worker2),y_home(worker2));
+                  show(worker2_wdg,workshopScene).
+                  
 
     Init_sensors = place_at(temp_sensor_wdg,workshopScene,700,0);
                    show(temp_sensor_wdg,workshopScene);
@@ -163,28 +178,43 @@ proc Init = draw_scene(workshopScene);
 
     Init_ping = tell(attempt); tell(attempt); tell(attempt); tell(sensor_on).
 
-    Take_specific_tool(id: Tools) = get(id);
-                                    (((id = tool1) -> move_to(worker_wdg,workshopScene,126,260); hide(tool1_wdg, workshopScene))
-                                    +
-                                    ((id = tool2) -> move_to(worker_wdg,workshopScene,176,260); hide(tool2_wdg, workshopScene))
-                                    +
-                                    ((id = tool3) -> move_to(worker_wdg,workshopScene,84,260); hide(tool3_wdg, workshopScene)));
-                                    place_at(worker_wdg,workshopScene,200,300);
-                                    tell(worker).
 
-    Return_specific_tool(id: Tools) = (((id = tool1) -> move_to(worker_wdg,workshopScene,126,260); show(tool1_wdg, workshopScene))
-                                       +
-                                       ((id = tool2) -> move_to(worker_wdg,workshopScene,176,260); show(tool2_wdg, workshopScene))
-                                       +
-                                       ((id = tool3) -> move_to(worker_wdg,workshopScene,84,260); show(tool3_wdg, workshopScene)));
-                                       place_at(worker_wdg,workshopScene,200,300);
-                                       tell(id);
-                                       tell(worker).
+    Take_tool = (get(worker1); Take_choose(worker1))
+              + (get(worker2); Take_choose(worker2))
+              + Take_tool.
 
-    Take_tool = (get(worker); (ask(tool1); Take_specific_tool(tool1); Take_tool + ask(tool2); Take_specific_tool(tool2); Take_tool + ask(tool3); Take_specific_tool(tool3); Take_tool + tell(worker); Take_tool) + Take_tool).
+    Take_choose(w: Workers) = (ask(tool1); Take_specific_tool(w, tool1); Take_tool)
+                            + (ask(tool2); Take_specific_tool(w, tool2); Take_tool)
+                            + (ask(tool3); Take_specific_tool(w, tool3); Take_tool)
+                            + (tell(w); Take_tool).
 
-    Return_tool = (get(worker); (nask(tool1); Return_specific_tool(tool1); Return_tool + nask(tool2); Return_specific_tool(tool2); Return_tool + nask(tool3); Return_specific_tool(tool3); Return_tool + tell(worker); Return_tool) + Return_tool).
-    
+    Take_specific_tool(w: Workers, id: Tools) = (get(id);
+                                          (((id = tool1) -> move_to(wdg(w),workshopScene,126,260); hide(tool1_wdg,workshopScene))
+                                          + ((id = tool2) -> move_to(wdg(w),workshopScene,176,260); hide(tool2_wdg,workshopScene))
+                                          + ((id = tool3) -> move_to(wdg(w),workshopScene,84,260);  hide(tool3_wdg,workshopScene)));
+                                          place_at(wdg(w),workshopScene,x_home(w),y_home(w));
+                                          tell(taken(id));
+                                          tell(w))
+                                       + (nask(id); tell(w)).
+
+    Return_tool = (get(worker1); Return_choose(worker1))
+                + (get(worker2); Return_choose(worker2))
+                + Return_tool.
+
+    Return_choose(w: Workers) = (ask(taken(tool1)); Return_specific_tool(w, tool1); Return_tool)
+                              + (ask(taken(tool2)); Return_specific_tool(w, tool2); Return_tool)
+                              + (ask(taken(tool3)); Return_specific_tool(w, tool3); Return_tool)
+                              + (tell(w); Return_tool).
+
+    Return_specific_tool(w: Workers, id: Tools) = (get(taken(id));
+                                          (((id = tool1) -> move_to(wdg(w),workshopScene,126,260); show(tool1_wdg,workshopScene))
+                                          + ((id = tool2) -> move_to(wdg(w),workshopScene,176,260); show(tool2_wdg,workshopScene))
+                                          + ((id = tool3) -> move_to(wdg(w),workshopScene,84,260);  show(tool3_wdg,workshopScene)));
+                                          place_at(wdg(w),workshopScene,x_home(w),y_home(w));
+                                          tell(id);
+                                          tell(w))
+                                       + (nask(taken(id)); tell(w)).
+
     Launch_fire = tell(fire);
                   show(flame_wdg,workshopScene).
 

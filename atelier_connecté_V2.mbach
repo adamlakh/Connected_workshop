@@ -1,12 +1,14 @@
 eset States = {on, off}.
      Bolts = {bolt1,bolt2,bolt3}.
      Tools = {tool1, tool2, tool3}.
-     Workers = {worker1, worker2}.
+     Workers = {worker1, worker2, worker3}.
 
 eqn x_home(worker1) = 200.   y_home(worker1) = 300.
     x_home(worker2) = 380.   y_home(worker2) = 300.
+    x_home(worker3) = 560.   y_home(worker3) = 300.
     wdg(worker1) = worker1_wdg.
     wdg(worker2) = worker2_wdg.
+    wdg(worker3) = worker3_wdg.
 
 scene workshopScene = {
 
@@ -52,6 +54,11 @@ scene workshopScene = {
    }
 
    widget worker2_wdg = {
+      display = {worker_img}
+      init = {wdL = top.}
+   }
+
+   widget worker3_wdg = {
       display = {worker_img}
       init = {wdL = top.}
    }
@@ -157,7 +164,10 @@ proc Init = draw_scene(workshopScene);
                   show(worker1_wdg,workshopScene);
                   tell(worker2);
                   place_at(worker2_wdg,workshopScene,x_home(worker2),y_home(worker2));
-                  show(worker2_wdg,workshopScene).
+                  show(worker2_wdg,workshopScene);
+                  tell(worker3);
+                  place_at(worker3_wdg,workshopScene,x_home(worker3),y_home(worker3));
+                  show(worker3_wdg,workshopScene).
                   
 
     Init_sensors = place_at(temp_sensor_wdg,workshopScene,700,0);
@@ -181,6 +191,7 @@ proc Init = draw_scene(workshopScene);
 
     Take_tool = (get(worker1); Take_choose(worker1))
               + (get(worker2); Take_choose(worker2))
+              + (get(worker3); Take_choose(worker3))
               + Take_tool.
 
     Take_choose(w: Workers) = (ask(tool1); Take_specific_tool(w, tool1); Take_tool)
@@ -199,6 +210,7 @@ proc Init = draw_scene(workshopScene);
 
     Return_tool = (get(worker1); Return_choose(worker1))
                 + (get(worker2); Return_choose(worker2))
+                + (get(worker3); Return_choose(worker3))
                 + Return_tool.
 
     Return_choose(w: Workers) = (ask(taken(tool1)); Return_specific_tool(w, tool1); Return_tool)

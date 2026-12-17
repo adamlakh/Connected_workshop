@@ -162,7 +162,7 @@ proc Init = draw_scene(workshopScene);
                                     +
                                     ((id = bolt2) -> hide(bolt_wdg2, workshopScene))
                                     +
-                                    ((id = bolt3) -> hide(bolt_wdg2, workshopScene))).
+                                    ((id = bolt3) -> hide(bolt_wdg3, workshopScene))).
 
       Add_specific_bolt(id: Bolts) = tell(id);
                                      (((id = bolt1) -> place_at(bolt_wdg1, workshopScene, 615,230); show(bolt_wdg1, workshopScene))

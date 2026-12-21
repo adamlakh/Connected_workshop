@@ -150,13 +150,13 @@ proc Init = draw_scene(workshopScene);
             Init_ping.
 
     Init_tool = tell(tool1);
-                place_at(tool1_wdg,workshopScene,126,210);
+                place_at(tool1_wdg,workshopScene,84,210);
                 show(tool1_wdg,workshopScene);
                 tell(tool2);
-                place_at(tool2_wdg,workshopScene,176,210);
+                place_at(tool2_wdg,workshopScene,126,210);
                 show(tool2_wdg,workshopScene);
                 tell(tool3);
-                place_at(tool3_wdg,workshopScene,84,210);
+                place_at(tool3_wdg,workshopScene,176,210);
                 show(tool3_wdg,workshopScene).
    
     Init_worker = tell(worker1);
@@ -200,11 +200,11 @@ proc Init = draw_scene(workshopScene);
                             + (tell(w); Take_tool).
 
     Take_specific_tool(w: Workers, id: Tools) = (get(id);
-                                          (((id = tool1) -> move_to(wdg(w),workshopScene,126,260); hide(tool1_wdg,workshopScene))
-                                          + ((id = tool2) -> move_to(wdg(w),workshopScene,176,260); hide(tool2_wdg,workshopScene))
-                                          + ((id = tool3) -> move_to(wdg(w),workshopScene,84,260);  hide(tool3_wdg,workshopScene)));
+                                          (((id = tool1) -> move_to(wdg(w),workshopScene,84,260); hide(tool1_wdg,workshopScene))
+                                          + ((id = tool2) -> move_to(wdg(w),workshopScene,126,260); hide(tool2_wdg,workshopScene))
+                                          + ((id = tool3) -> move_to(wdg(w),workshopScene,176,260);  hide(tool3_wdg,workshopScene)));
                                           place_at(wdg(w),workshopScene,x_home(w),y_home(w));
-                                          tell(taken(id));
+                                          tell(taken(w, id));
                                           tell(w))
                                        + (nask(id); tell(w)).
 
@@ -213,19 +213,19 @@ proc Init = draw_scene(workshopScene);
                 + (get(worker3); Return_choose(worker3))
                 + Return_tool.
 
-    Return_choose(w: Workers) = (ask(taken(tool1)); Return_specific_tool(w, tool1); Return_tool)
-                              + (ask(taken(tool2)); Return_specific_tool(w, tool2); Return_tool)
-                              + (ask(taken(tool3)); Return_specific_tool(w, tool3); Return_tool)
+    Return_choose(w: Workers) = (ask(taken(w, tool1)); Return_specific_tool(w, tool1); Return_tool)
+                              + (ask(taken(w, tool2)); Return_specific_tool(w, tool2); Return_tool)
+                              + (ask(taken(w, tool3)); Return_specific_tool(w, tool3); Return_tool)
                               + (tell(w); Return_tool).
 
-    Return_specific_tool(w: Workers, id: Tools) = (get(taken(id));
-                                          (((id = tool1) -> move_to(wdg(w),workshopScene,126,260); show(tool1_wdg,workshopScene))
-                                          + ((id = tool2) -> move_to(wdg(w),workshopScene,176,260); show(tool2_wdg,workshopScene))
-                                          + ((id = tool3) -> move_to(wdg(w),workshopScene,84,260);  show(tool3_wdg,workshopScene)));
+    Return_specific_tool(w: Workers, id: Tools) = (get(taken(w, id));
+                                          (((id = tool1) -> move_to(wdg(w),workshopScene,84,260); show(tool1_wdg,workshopScene))
+                                          + ((id = tool2) -> move_to(wdg(w),workshopScene,126,260); show(tool2_wdg,workshopScene))
+                                          + ((id = tool3) -> move_to(wdg(w),workshopScene,176,260);  show(tool3_wdg,workshopScene)));
                                           place_at(wdg(w),workshopScene,x_home(w),y_home(w));
                                           tell(id);
                                           tell(w))
-                                       + (nask(taken(id)); tell(w)).
+                                       + (nask(taken(w, id)); tell(w)).
 
     Launch_fire = tell(fire);
                   show(flame_wdg,workshopScene).

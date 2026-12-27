@@ -233,10 +233,15 @@ proc Init = draw_scene(workshopScene);
      Stop_fire = get(fire);
                  hide(flame_wdg,workshopScene).
 
-     Check_temperature = ((ask(fire); att(buzzer_state,buzzer_wdg,workshopScene,on))
-                         +
-                         (nask(fire); att(buzzer_state,buzzer_wdg,workshopScene,off)));
-                         Check_temperature.
+     Check_temperature = ((ask(sensor_on);
+                (
+                  (ask(fire);att(buzzer_state,buzzer_wdg,workshopScene,on))
+                   +
+                  (nask(fire);att(buzzer_state,buzzer_wdg,workshopScene,off))
+                ))
+            +
+            (nask(sensor_on);att(buzzer_state,buzzer_wdg,workshopScene,off))
+            );Check_temperature.
       
 
      Take_specific_bolt(id: Bolts) = get(id);
